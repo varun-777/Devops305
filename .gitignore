@@ -1,0 +1,30 @@
+# Environment variables - NEVER commit API keys
+.env
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE files
+.vscode/
+.idea/
+
+# Database files
+*.db
+*.sqlite3
+
+# Model files (large)
+models/*.pkl
+models/*.joblib
+
+# OS files
+.DS_Store
+Thumbs.db
