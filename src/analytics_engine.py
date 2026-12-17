@@ -16,7 +16,8 @@ from src.database import (
 
 class AnalyticsEngine:
     def _scope(self, query, user_id: int | None, include_all: bool):
-        query = query.join(Conversation, Conversation.id == Message.conversation_id)
+        query = query.join(Conversation, Conversation.id ==
+                           Message.conversation_id)
         if include_all:
             return query.join(User, User.id == Conversation.user_id).filter(
                 Conversation.is_deleted.is_(False), User.is_legacy.is_(False)
@@ -35,15 +36,19 @@ class AnalyticsEngine:
             return empty
         session = db.get_session()
         try:
-            conv_query = session.query(Conversation).filter(Conversation.is_deleted.is_(False))
+            conv_query = session.query(Conversation).filter(
+                Conversation.is_deleted.is_(False))
             if include_all:
-                conv_query = conv_query.join(User, User.id == Conversation.user_id).filter(User.is_legacy.is_(False))
+                conv_query = conv_query.join(User, User.id == Conversation.user_id).filter(
+                    User.is_legacy.is_(False))
             else:
                 conv_query = conv_query.filter(Conversation.user_id == user_id)
-            conversation_ids = conv_query.with_entities(Conversation.id).subquery()
+            conversation_ids = conv_query.with_entities(
+                Conversation.id).subquery()
             message_scope = Message.conversation_id.in_(conversation_ids)
             total_convs = conv_query.count()
-            total_msgs = session.query(func.count(Message.id)).filter(message_scope).scalar() or 0
+            total_msgs = session.query(func.count(Message.id)).filter(
+                message_scope).scalar() or 0
             user_msgs = session.query(func.count(Message.id)).filter(
                 message_scope, Message.sender == "user"
             ).scalar() or 0
@@ -60,14 +65,17 @@ class AnalyticsEngine:
                 Message, Message.id == FeedbackLog.message_id
             ).filter(message_scope)
             thumbs_up = feedback_query.filter(FeedbackLog.rating == 1).count()
-            thumbs_down = feedback_query.filter(FeedbackLog.rating == -1).count()
+            thumbs_down = feedback_query.filter(
+                FeedbackLog.rating == -1).count()
             unknown_query = session.query(UnknownQueryLog).join(
                 Conversation, Conversation.id == UnknownQueryLog.conversation_id
             ).filter(Conversation.is_deleted.is_(False))
             if include_all:
-                unknown_query = unknown_query.join(User, User.id == UnknownQueryLog.user_id).filter(User.is_legacy.is_(False))
+                unknown_query = unknown_query.join(
+                    User, User.id == UnknownQueryLog.user_id).filter(User.is_legacy.is_(False))
             else:
-                unknown_query = unknown_query.filter(UnknownQueryLog.user_id == user_id)
+                unknown_query = unknown_query.filter(
+                    UnknownQueryLog.user_id == user_id)
             return {
                 "total_conversations": total_convs,
                 "total_messages": total_msgs,
@@ -94,7 +102,8 @@ class AnalyticsEngine:
                 func.count(IntentPredictionLog.id).label("count"),
             ).join(Message, Message.id == IntentPredictionLog.message_id)
             query = self._scope(query, user_id, include_all)
-            results = query.group_by(IntentPredictionLog.predicted_intent).all()
+            results = query.group_by(
+                IntentPredictionLog.predicted_intent).all()
             return pd.DataFrame([{"intent": item[0], "count": item[1]} for item in results],
                                 columns=["intent", "count"])
         finally:
@@ -118,3 +127,4 @@ class AnalyticsEngine:
 
 
 analytics_engine = AnalyticsEngine()
+print("This is to check the update when I changes the files to github")
